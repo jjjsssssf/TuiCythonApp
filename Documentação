@@ -1,0 +1,110 @@
+Biblioteca TUI/WIN
+
+Autor: João Vitor
+Versão: 0.0.1
+Data: 07/12/2025
+
+Visão Geral
+
+A biblioteca TUI/WIN foi desenvolvida com o objetivo de eliminar um problema recorrente em aplicações de terminal: o flicker durante a renderização da interface.
+Diferentemente de bibliotecas complexas e de difícil manutenção, como curses, ou soluções mais simples porém limitadas, como blessed e rich, a TUI/WIN propõe um equilíbrio entre simplicidade de uso e controle sobre a renderização.
+A biblioteca foi implementada exclusivamente com recursos nativos da linguagem Python, priorizando desempenho, legibilidade e facilidade de integração.
+
+Estrutura da Biblioteca
+Atualmente, a TUI/WIN é composta pelas seguintes classes principais:
+interface — Renderização e exibição de elementos visuais
+inputs — Captura de entrada do usuário
+Animation — Execução de animações baseadas em texto
+AnimationManager — Gerenciamento de múltiplas animações
+Colors — Manipulação de cores ANSI (16 cores, 256 cores e RGB)
+
+Classe interface
+Responsável pela renderização gráfica no terminal, incluindo limpeza de áreas, criação de caixas, exibição de textos e diálogos animados.
+
+visible_len(s: str) -> int
+Calcula o comprimento visível de uma string, desconsiderando códigos ANSI.
+Uso:
+ui.visible_len("\033[31mTexto\033[0m")
+
+clear_abs()
+Limpa completamente o terminal (equivalente ao comando cls no Windows).
+Uso:
+ui.clear_abs()
+
+clear(x, y, height, width)
+Limpa uma área específica da tela sem causar flicker.
+Parâmetros:
+x, y: posição inicial
+height, width: dimensões da área
+Uso:
+ui.clear(5, 5, 10, 30)
+
+draw(x, y, height, width, title="", text_line="", bg_color="")
+Desenha uma janela com bordas, fundo opcional e texto interno.
+Uso:
+ui.draw(x=2,y=2,width=40,height=5,text_line="Olá mundo!",bg_color=Colors.BG_BLUE)
+
+dialogo_rpg(x, y, width, height, texto, title="", speed=0.03)
+Exibe um diálogo animado no estilo RPG, com efeito de digitação e paginação automática.
+Controles:
+ENTER, ESPAÇO ou Z: avançar página
+Qualquer tecla durante a digitação: acelerar o texto
+ui.dialogo_rpg(x=2,y=10,width=50,height=4,texto="Este é um diálogo longo no estilo RPG.")
+
+Classe inputs
+Responsável pela captura de entradas do usuário sem o uso da função input().
+Nota: Apesar de o código-fonte conter duas funções de prompt, recomenda-se utilizar exclusivamente user_prompt(). A função prompt() serve apenas como base interna.
+
+user_prompt(x, y, text="", max_len=0) -> str
+Exibe um rótulo e captura a entrada do usuário diretamente no terminal.
+Parâmetros:
+x, y: posição do prompt
+text: texto fixo exibido como rótulo
+max_len: número máximo de caracteres (deve ser maior que zero)
+nome = inp.user_prompt(2, 8, "Nome:", 15)
+print(f"Seu nome é {nome}")
+
+get_key() -> bytes | None
+Captura uma tecla pressionada sem bloquear a execução.
+Retorna None caso nenhuma tecla seja pressionada
+Teclas especiais retornam b"special:<code>"
+key = inp.get_key()
+if key == b'q':
+    exit()
+
+menu_selector(x, y, options, title="MENU", fg_selected="\033[37m", bg_selected="\033[44m", fg_normal="\033[90m") -> int
+Cria um menu interativo navegável no terminal, permitindo ao usuário selecionar uma opção utilizando o teclado.
+A navegação é realizada por meio das setas direcionais (↑ / ↓) e a seleção é confirmada pressionando ENTER.
+Parâmetros:
+options (list[str]):
+Lista contendo as opções que serão exibidas no menu.
+fg_selected (str):
+Cor do texto da opção atualmente selecionada.
+bg_selected (str):
+Cor de fundo da opção atualmente selecionada.
+fg_normal (str):
+Cor do texto das opções não selecionadas.
+Retorno (int):
+Índice da opção selecionada pelo usuário, baseado na posição na lista options.
+Exemplo de uso
+escolha = inp.menu_selector(x=0, y=1, options=["Select_1", "Select_2", "Select_3"], fg_selected=Colors.fg("#0000FF"),bg_selected=Colors.bg("#FFFAFA"),fg_normal=Colors.fg("#87CEFA"))
+if escolha == 0:
+    print("Você escolheu a opção 1")
+elif escolha == 1:
+    print("Você escolheu a opção 2")
+elif escolha == 2:
+    print("Você escolheu a opção 3")
+
+Classe Colors
+Fornece constantes e métodos para manipulação de cores ANSI.
+Cores predefinidas
+Texto: RED, GREEN, WHITE, etc.
+Fundo: BG_BLUE, BG_RED, etc.
+Estilos: BOLD, UNDERLINE, REVERSE
+
+Colors.fg(color) -> str
+Define a cor do texto usando valores ANSI 256 ou HEX.
+print(Colors.fg("#FF8800") + "Texto colorido" + Colors.RESET)
+Colors.bg(color) -> str
+Define a cor de fundo com suporte a valores HEX.
+print(Colors.bg(34) + "Fundo azul" + Colors.RESET)
