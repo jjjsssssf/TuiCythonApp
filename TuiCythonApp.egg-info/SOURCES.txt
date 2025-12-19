@@ -1,0 +1,10 @@
+MANIFEST.in
+pyproject.toml
+setup.py
+tui_cython.c
+tui_cython.pyx
+TuiCythonApp.egg-info/PKG-INFO
+TuiCythonApp.egg-info/SOURCES.txt
+TuiCythonApp.egg-info/dependency_links.txt
+TuiCythonApp.egg-info/not-zip-safe
+TuiCythonApp.egg-info/top_level.txt
